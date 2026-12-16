@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>字形マスター（書写学習アプリ）</title>
+  <style>
+    :root {
+      --bg: #f4f7f5;
+      --card: #ffffff;
+      --primary: #1d6b52;
+      --primary-dark: #144e3b;
+      --primary-soft: #e4f1ec;
+      --accent: #d96534;
+      --accent-dark: #b85024;
+      --warn-bg: #fff5e6;
+      --warn-border: #f0b86e;
+      --warn-text: #7c4700;
+      --text: #1e293b;
+      --muted: #5c6b7a;
+      --border: #d4dfd8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 20px 16px;
+      text-align: center;
+    }
+    header h1 {
+      margin: 0 0 4px;
+      font-size: 1.35rem;
+      letter-spacing: 0.03em;
+    }
+    header p {
+      margin: 0;
+      font-size: 0.9rem;
+      opacity: 0.92;
+    }
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      padding: 12px;
+      border: 1px solid var(--border);
+      background: #e8efe9;
+      color: var(--text);
+      font-size: 0.98rem;
+      font-weight: 700;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(20, 78, 59, 0.04);
+    }
+    .step-badge {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.12rem;
+    }
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 0.95rem;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #b6c5bc;
+      border-radius: 8px;
+      font-size: 1rem;
+      margin-bottom: 14px;
+      background: #fff;
+    }
+    .upload-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .drop-box {
+      border: 2px dashed #9cb4a6;
+      border-radius: 12px;
+      padding: 14px;
+      background: #fafcfb;
+    }
+    .hint {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .preview-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 8px;
+    }
+    .preview-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      background: #fcfdfc;
+    }
+    .preview-title {
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.95rem;
+    }
+    .tag {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #eef2ef;
+      color: var(--muted);
+    }
+    .tag.ok {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+    .tag.warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+    .preview-box canvas {
+      width: 100%;
+      max-height: 240px;
+      object-fit: contain;
+      border-radius: 8px;
+      background: #f3f6f4;
+      border: 1px solid #e2e8e4;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    button.primary-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 12px 22px;
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    button.primary-btn:hover {
+      background: var(--accent-dark);
+    }
+    button.secondary-btn {
+      background: #eef2ef;
+      color: var(--text);
+      border: 1px solid #c5d1c9;
+      padding: 11px 16px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .status {
+      margin-top: 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      min-height: 1.4em;
+    }
+    .notice-box {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.92rem;
+      margin-bottom: 12px;
+    }
+    .score-row {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin: 8px 0 12px;
+    }
+    .score-num {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0 14px;
+    }
+    .metric-chip {
+      background: #f5f8f6;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+    }
+    .metric-chip span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.76rem;
+    }
+    .advice-list {
+      margin: 10px 0 0;
+      padding-left: 20px;
+    }
+    .advice-list li {
+      margin-bottom: 8px;
+    }
+    .log-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fcfdfc;
+    }
+    .hidden {
+      display: none;
+    }
+    @media (max-width: 680px) {
+      .upload-grid,
+      .preview-grid,
+      .metrics-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>字形マスター（書写学習アプリ）</h1>
+    <p>お手本と自分の作品から文字領域を抽出し、重心・縦横バランスと改善ポイントを提示します</p>
+  </header>
+
+  <div class="container">
+    <div class="tabs">
+      <button type="button" id="tabPractice" class="tab-btn active">練習・字形診断</button>
+      <button type="button" id="tabLog" class="tab-btn">学習の記録（ログ）</button>
+    </div>
+
+    <section id="viewPractice">
+      <div class="card">
+        <span class="step-badge">STEP 1・2</span>
+        <h2>課題名とお手本・作品を選ぶ</h2>
+
+        <label for="wordInput">練習する文字・課題名</label>
+        <input type="text" id="wordInput" value="青春" placeholder="例：青春、永、光" />
+
+        <div class="upload-grid">
+          <div class="drop-box">
+            <label for="modelInput">① お手本画像を選択</label>
+            <input type="file" id="modelInput" accept="image/*" />
+            <div class="hint">白い紙に黒い文字が書かれた画像がおすすめです。</div>
+          </div>
+
+          <div class="drop-box">
+            <label for="workInput">② 自分の作品画像を選択（ギャラリー・ファイル）</label>
+            <input type="file" id="workInput" accept="image/*" />
+            <div class="hint">写真ライブラリやファイルから画像を選べます。</div>
+          </div>
+        </div>
+
+        <div class="preview-grid">
+          <div class="preview-box">
+            <div class="preview-title">
+              <span>お手本</span>
+              <span id="modelTag" class="tag">未選択</span>
+            </div>
+            <canvas id="modelCanvas" width="320" height="220"></canvas>
+            <div id="modelInfo" class="hint">画像を選ぶと文字の検出枠を表示します。</div>
+          </div>
+
+          <div class="preview-box">
+            <div class="preview-title">
+              <span>自分の作品</span>
+              <span id="workTag" class="tag">未選択</span>
+            </div>
+            <canvas id="workCanvas" width="320" height="220"></canvas>
+            <div id="workInfo" class="hint">画像を選ぶと文字の検出枠を表示します。</div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="button" id="diagnoseBtn" class="primary-btn">字形を診断する</button>
+          <button type="button" id="resetBtn" class="secondary-btn">リセット</button>
+        </div>
+        <div id="statusMsg" class="status"></div>
+      </div>
+
+      <div id="resultCard" class="card hidden">
+        <span class="step-badge">STEP 3</span>
+        <h2>字形診断の結果</h2>
+        <div id="warningBox" class="notice-box hidden"></div>
+
+        <div>課題：<strong id="resultWord">-</strong></div>
+        <div class="score-row">
+          <span>字形バランス一致度：</span>
+          <span id="resultScore" class="score-num">--%</span>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-chip">
+            <span>縦横バランス差</span>
+            <strong id="metricAspect">-</strong>
+          </div>
+          <div class="metric-chip">
+            <span>重心位置のズレ</span>
+            <strong id="metricCenter">-</strong>
+          </div>
+          <div class="metric-chip">
+            <span>画線密度の差</span>
+            <strong id="metricDensity">-</strong>
+          </div>
+        </div>
+
+        <strong>改善のためのポイント（2〜3点）</strong>
+        <ul id="resultAdvice" class="advice-list"></ul>
+      </div>
+    </section>
+
+    <section id="viewLog" class="card hidden">
+      <h2>学習の記録（ログ）</h2>
+      <div id="logList"></div>
+      <div class="actions">
+        <button type="button" id="clearLogBtn" class="secondary-btn">記録をすべて消去</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "shosha_jikei_logs_v2";
+
+      const tabPractice = document.getElementById("tabPractice");
+      const tabLog = document.getElementById("tabLog");
+      const viewPractice = document.getElementById("viewPractice");
+      const viewLog = document.getElementById("viewLog");
+
+      const wordInput = document.getElementById("wordInput");
+      const modelInput = document.getElementById("modelInput");
+      const workInput = document.getElementById("workInput");
+
+      const modelCanvas = document.getElementById("modelCanvas");
+      const workCanvas = document.getElementById("workCanvas");
+      const modelTag = document.getElementById("modelTag");
+      const workTag = document.getElementById("workTag");
+      const modelInfo = document.getElementById("modelInfo");
+      const workInfo = document.getElementById("workInfo");
+
+      const diagnoseBtn = document.getElementById("diagnoseBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const statusMsg = document.getElementById("statusMsg");
+
+      const resultCard = document.getElementById("resultCard");
+      const warningBox = document.getElementById("warningBox");
+      const resultWord = document.getElementById("resultWord");
+      const resultScore = document.getElementById("resultScore");
+      const metricAspect = document.getElementById("metricAspect");
+      const metricCenter = document.getElementById("metricCenter");
+      const metricDensity = document.getElementById("metricDensity");
+      const resultAdvice = document.getElementById("resultAdvice");
+
+      const logList = document.getElementById("logList");
+      const clearLogBtn = document.getElementById("clearLogBtn");
+
+      let modelAnalysis = null;
+      let workAnalysis = null;
+
+      function setStatus(msg) {
+        statusMsg.textContent = msg || "";
+      }
+
+      function switchTab(target) {
+        const isPractice = target === "practice";
+        tabPractice.classList.toggle("active", isPractice);
+        tabLog.classList.toggle("active", !isPractice);
+        viewPractice.classList.toggle("hidden", !isPractice);
+        viewLog.classList.toggle("hidden", isPractice);
+        if (!isPractice) {
+          renderLogs();
+        }
+      }
+
+      tabPractice.addEventListener("click", function () {
+        switchTab("practice");
+      });
+      tabLog.addEventListener("click", function () {
+        switchTab("log");
+      });
+
+      function drawPlaceholderCanvas(canvas, label) {
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#f3f6f4";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#6c7b8a";
+        ctx.font = "14px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(label, canvas.width / 2, canvas.height / 2);
+      }
+
+      drawPlaceholderCanvas(modelCanvas, "お手本未選択");
+      drawPlaceholderCanvas(workCanvas, "作品未選択");
+
+      function analyzeCharacterImage(img, fileName) {
+        const workSize = 160;
+        const off = document.createElement("canvas");
+        off.width = workSize;
+        off.height = workSize;
+        const octx = off.getContext("2d");
+        octx.fillStyle = "#ffffff";
+        octx.fillRect(0, 0, workSize, workSize);
+
+        const scale = Math.min(workSize / img.naturalWidth, workSize / img.naturalHeight);
+        const drawW = Math.max(1, Math.round(img.naturalWidth * scale));
+        const drawH = Math.max(1, Math.round(img.naturalHeight * scale));
+        const offsetX = Math.floor((workSize - drawW) / 2);
+        const offsetY = Math.floor((workSize - drawH) / 2);
+        octx.drawImage(img, offsetX, offsetY, drawW, drawH);
+
+        const data = octx.getImageData(0, 0, workSize, workSize).data;
+
+        const lumGrid = new Float32Array(workSize * workSize);
+        let sumLum = 0;
+        for (let i = 0; i < workSize * workSize; i++) {
+          const idx = i * 4;
+          const lum = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+          lumGrid[i] = lum;
+          sumLum += lum;
+        }
+        const meanLum = sumLum / (workSize * workSize);
+        const threshold = Math.max(85, Math.min(205, meanLum * 0.72));
+
+        let minX = workSize, minY = workSize, maxX = -1, maxY = -1;
+        let darkPixels = 0;
+        for (let y = 0; y < workSize; y++) {
+          for (let x = 0; x < workSize; x++) {
+            const lum = lumGrid[y * workSize + x];
+            if (lum < threshold) {
+              darkPixels++;
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+            }
+          }
+        }
+
+        const boxW = maxX >= minX ? maxX - minX + 1 : 0;
+        const boxH = maxY >= minY ? maxY - minY + 1 : 0;
+        const areaRatio = darkPixels / (workSize * workSize);
+        const boxRatio = (boxW * boxH) / (workSize * workSize);
+
+        const hasCharacter = darkPixels >= 80 && boxW >= 18 && boxH >= 18 && boxRatio >= 0.025 && areaRatio <= 0.65;
+
+        let cx = 0.5;
+        let cy = 0.5;
+        let aspect = 1.0;
+        let density = 0.15;
+
+        if (hasCharacter) {
+          let sumX = 0;
+          let sumY = 0;
+          let weightSum = 0;
+
+          for (let y = minY; y <= maxY; y++) {
+            for (let x = minX; x <= maxX; x++) {
+              const lum = lumGrid[y * workSize + x];
+              if (lum < threshold) {
+                const w = Math.max(0.1, (threshold - lum) / threshold);
+                sumX += (x - minX) * w;
+                sumY += (y - minY) * w;
+                weightSum += w;
+              }
+            }
+          }
+
+          cx = weightSum > 0 ? sumX / weightSum / boxW : 0.5;
+          cy = weightSum > 0 ? sumY / weightSum / boxH : 0.5;
+          aspect = boxW / Math.max(1, boxH);
+          density = darkPixels / Math.max(1, boxW * boxH);
+        }
+
+        return {
+          fileName: fileName,
+          hasCharacter: hasCharacter,
+          box: hasCharacter ? { minX, minY, boxW, boxH, workSize } : null,
+          cx: cx,
+          cy: cy,
+          aspect: aspect,
+          density: density
+        };
+      }
+
+      function renderPreviewWithBox(canvas, img, analysis, labelText) {
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#f3f6f4";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const scale = Math.min(canvas.width / img.naturalWidth, canvas.height / img.naturalHeight);
+        const drawW = Math.round(img.naturalWidth * scale);
+        const drawH = Math.round(img.naturalHeight * scale);
+        const dx = Math.floor((canvas.width - drawW) / 2);
+        const dy = Math.floor((canvas.height - drawH) / 2);
+        ctx.drawImage(img, dx, dy, drawW, drawH);
+
+        if (analysis.hasCharacter && analysis.box) {
+          const sx = drawW / analysis.box.workSize;
+          const sy = drawH / analysis.box.workSize;
+          const rx = dx + analysis.box.minX * sx;
+          const ry = dy + analysis.box.minY * sy;
+          const rw = analysis.box.boxW * sx;
+          const rh = analysis.box.boxH * sy;
+
+          ctx.strokeStyle = "#d96534";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(rx, ry, rw, rh);
+
+          const gx = rx + analysis.cx * rw;
+          const gy = ry + analysis.cy * rh;
+          ctx.fillStyle = "#1d6b52";
+          ctx.beginPath();
+          ctx.arc(gx, gy, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        return labelText;
+      }
+
+      function handleFileSelect(inputEl, tagEl, infoEl, canvasEl, isModel) {
+        inputEl.addEventListener("change", function () {
+          const file = inputEl.files && inputEl.files[0];
+          if (!file) return;
+
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            const img = new Image();
+            img.onload = function () {
+              const result = analyzeCharacterImage(img, file.name);
+              renderPreviewWithBox(canvasEl, img, result, file.name);
+
+              if (isModel) {
+                modelAnalysis = result;
+              } else {
+                workAnalysis = result;
+              }
+
+              if (result.hasCharacter) {
+                tagEl.textContent = "文字検出OK";
+                tagEl.className = "tag ok";
+                infoEl.textContent =
+                  file.name +
+                  "（縦横比 " +
+                  result.aspect.toFixed(2) +
+                  " / 重心 " +
+                  Math.round(result.cx * 100) +
+                  "%, " +
+                  Math.round(result.cy * 100) +
+                  "%）";
+                setStatus("「" + file.name + "」の文字領域を検出しました。");
+              } else {
+                tagEl.textContent = "文字要確認";
+                tagEl.className = "tag warn";
+                infoEl.textContent =
+                  file.name + "（文字領域が小さく不鮮明です。紙と文字が大きく写る画像をお試しください）";
+                setStatus("「" + file.name + "」は文字がはっきり検出できませんでした。");
+              }
+            };
+            img.onerror = function () {
+              setStatus("画像の読み込みに失敗しました。別の画像をお試しください。");
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      handleFileSelect(modelInput, modelTag, modelInfo, modelCanvas, true);
+      handleFileSelect(workInput, workTag, workInfo, workCanvas, false);
+
+      function buildDetailedAdvice(m, w, word) {
+        const advice = [];
+        const dx = w.cx - m.cx;
+        const dy = w.cy - m.cy;
+        const aspectDiff = w.aspect - m.aspect;
+        const densityDiff = w.density - m.density;
+
+        if (Math.abs(dy) >= 0.08) {
+          if (dy > 0) {
+            advice.push(
+              "「" + word + "」の重心がやや下がっています。上の画を少し高めに書き始め、全体の重心を中央へ引き上げると引き締まります。"
+            );
+          } else {
+            advice.push(
+              "「" + word + "」の重心がやや上がっています。下の画やはらい・はねの空間を十分に確保して、どっしりとした土台を作りましょう。"
+            );
+          }
+        } else if (Math.abs(dx) >= 0.08) {
+          if (dx > 0) {
+            advice.push(
+              "文字の重心がわずかに右に傾いています。縦画や中心線の位置をお手本と照らし合わせ、左側の空間を詰めすぎないよう意識しましょう。"
+            );
+          } else {
+            advice.push(
+              "文字の重心がわずかに左に傾いています。中心軸を意識して書き進め、右側の画やはらいを伸びやかに伸ばすと整います。"
+            );
+          }
+        } else {
+          advice.push(
+            "文字の重心位置はお手本とよく揃っています。中心線を基準に、左右の画の長さと余白のバランスを保ち続けましょう。"
+          );
+        }
+
+        if (Math.abs(aspectDiff) >= 0.16) {
+          if (aspectDiff > 0) {
+            advice.push(
+              "お手本に比べて横幅が広くなっています。横画を長く引きすぎないよう注意し、縦の画と全体の枠取りを意識して書いてみましょう。"
+            );
+          } else {
+            advice.push(
+              "お手本に比べて縦長になっています。横画の伸びや左右の広がりを少し出すと、字形全体の安定感が増します。"
+            );
+          }
+        } else {
+          advice.push(
+            "字形全体の縦横比は安定しています。画と画の間隔（空間の均等さ）を一定にすると、さらに読みやすく整った字になります。"
+          );
+        }
+
+        if (Math.abs(densityDiff) >= 0.06) {
+          if (densityDiff > 0) {
+            advice.push(
+              "画線の密度が高く、やや詰まった印象になっています。筆の入り（起筆）を軽くし、線と線の間に白い余白を残す意識を持つとすっきり見えます。"
+            );
+          } else {
+            advice.push(
+              "画線がやや細め・薄めに見えます。止める・はねる・はらう箇所で筆圧を丁寧にコントロールし、線に芯を通してみましょう。"
+            );
+          }
+        }
+
+        return advice.slice(0, 3);
+      }
+
+      function saveLog(entry) {
+        try {
+          const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+          list.unshift(entry);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 40)));
+        } catch (e) {
+          // ストレージ制限時は無視
+        }
+      }
+
+      function renderLogs() {
+        let list = [];
+        try {
+          list = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        } catch (e) {
+          list = [];
+        }
+
+        if (!list.length) {
+          logList.innerHTML = "<p>まだ学習記録はありません。</p>";
+          return;
+        }
+
+        logList.innerHTML = list
+          .map(function (item) {
+            return (
+              '<div class="log-item">' +
+              "<div><strong>" +
+              escapeHtml(item.word) +
+              "</strong> — 一致度 <strong>" +
+              escapeHtml(item.score) +
+              "%</strong></div>" +
+              '<div style="font-size:0.84rem;color:#5c6b7a;">' +
+              escapeHtml(item.date) +
+              "</div>" +
+              "</div>"
+            );
+          })
+          .join("");
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      diagnoseBtn.addEventListener("click", function () {
+        const word = (wordInput.value || "").trim() || "課題文字";
+
+        if (!modelAnalysis || !workAnalysis) {
+          warningBox.classList.remove("hidden");
+          warningBox.textContent =
+            "お手本画像と自分の作品画像の両方を選ぶと、字形の縦横比や重心を比較して診断できます。まずは両方の画像を選択してください。";
+          resultWord.textContent = word;
+          resultScore.textContent = "--%";
+          metricAspect.textContent = "-";
+          metricCenter.textContent = "-";
+          metricDensity.textContent = "-";
+          resultAdvice.innerHTML =
+            "<li>STEP 1でお手本画像を、STEP 2で自分の作品画像を選んでから「字形を診断する」を押してください。</li>";
+          resultCard.classList.remove("hidden");
+          setStatus("お手本と作品の両方の画像を選択してください。");
+          return;
+        }
+
+        if (!modelAnalysis.hasCharacter || !workAnalysis.hasCharacter) {
+          const missingTargets = [];
+          if (!modelAnalysis.hasCharacter) missingTargets.push("お手本画像");
+          if (!workAnalysis.hasCharacter) missingTargets.push("自分の作品画像");
+
+          warningBox.classList.remove("hidden");
+          warningBox.textContent =
+            missingTargets.join("・") +
+            "から文字領域を十分に検出できませんでした。背景や机の模様が広い写真では正しく判定できないため、文字がはっきり写った画像を選び直してください。";
+          resultWord.textContent = word;
+          resultScore.textContent = "判定保留";
+          metricAspect.textContent = "-";
+          metricCenter.textContent = "-";
+          metricDensity.textContent = "-";
+          resultAdvice.innerHTML =
+            "<li>白い紙に書かれた文字が画面の大部分を占めるように撮影または選択し直してください。</li>" +
+            "<li>照明の影が強く出ている場合は、明るい場所で真上から撮影すると文字領域を捉えやすくなります。</li>";
+          resultCard.classList.remove("hidden");
+          setStatus("文字がはっきり検出できなかったため、判定を保留しました。");
+          return;
+        }
+
+        warningBox.classList.add("hidden");
+
+        const aspectDiffVal = Math.abs(workAnalysis.aspect - modelAnalysis.aspect);
+        const centerDistVal = Math.hypot(workAnalysis.cx - modelAnalysis.cx, workAnalysis.cy - modelAnalysis.cy);
+        const densityDiffVal = Math.abs(workAnalysis.density - modelAnalysis.density);
+
+        const penalty = aspectDiffVal * 42 + centerDistVal * 95 + densityDiffVal * 85;
+        const score = Math.max(25, Math.min(98, Math.round(100 - penalty)));
+
+        const advices = buildDetailedAdvice(modelAnalysis, workAnalysis, word);
+
+        resultWord.textContent = word;
+        resultScore.textContent = score + "%";
+        metricAspect.textContent = (aspectDiffVal * 100).toFixed(0) + " pt";
+        metricCenter.textContent = (centerDistVal * 100).toFixed(0) + " %";
+        metricDensity.textContent = (densityDiffVal * 100).toFixed(0) + " %";
+
+        resultAdvice.innerHTML = advices
+          .map(function (item) {
+            return "<li>" + escapeHtml(item) + "</li>";
+          })
+          .join("");
+
+        resultCard.classList.remove("hidden");
+        setStatus("文字領域を解析し、診断結果を表示しました（一致度：" + score + "%）。");
+
+        saveLog({
+          word: word,
+          score: score,
+          date: new Date().toLocaleString("ja-JP")
+        });
+      });
+
+      resetBtn.addEventListener("click", function () {
+        modelInput.value = "";
+        workInput.value = "";
+        modelAnalysis = null;
+        workAnalysis = null;
+        modelTag.textContent = "未選択";
+        modelTag.className = "tag";
+        workTag.textContent = "未選択";
+        workTag.className = "tag";
+        modelInfo.textContent = "画像を選ぶと文字の検出枠を表示します。";
+        workInfo.textContent = "画像を選ぶと文字の検出枠を表示します。";
+        drawPlaceholderCanvas(modelCanvas, "お手本未選択");
+        drawPlaceholderCanvas(workCanvas, "作品未選択");
+        resultCard.classList.add("hidden");
+        warningBox.classList.add("hidden");
+        setStatus("選択をリセットしました。");
+      });
+
+      clearLogBtn.addEventListener("click", function () {
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (e) {
+          // 無視
+        }
+        renderLogs();
+      });
+    })();
+  </script>
+</body>
+</html>
